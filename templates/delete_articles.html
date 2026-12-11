@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block content %}
+<a href="{% url 'articles' space.pk %}">← Retour aux articles</a>
+<h1>Supprimer de la collecte</h1>
+<p class="lead">{{ deletable_count }} article{{ deletable_count|pluralize }} à déplacer dans la corbeille.</p>
+<section class="panel">
+  <p>Ces articles disparaîtront du fil de veille et des sélections de l’équipe. Ils ne reviendront pas lors des prochaines collectes. Vous pourrez les restaurer depuis la corbeille.</p>
+  <p>Les newsletters archivées sont conservées. Les articles utilisés dans un brouillon ou un envoi en cours restent protégés : retirez-les d’abord du brouillon.</p>
+  <form method="post">{% csrf_token %}
+    <input type="hidden" name="selection_token" value="{{ selection_token }}">
+    <p>{{ total_count }} article{{ total_count|pluralize }} dans cette sélection.</p>
+    <ul>{% for art in rows %}<li>{{ art.title }} {% if art.pk not in allowed %}<span class="warning">{% if art.deleted_at %}Déjà dans la corbeille{% else %}Conservé : utilisé dans une newsletter{% endif %}</span>{% endif %}</li>{% endfor %}</ul>
+    {% if remaining_count %}<p>Et {{ remaining_count }} autre(s) article(s). La confirmation porte sur les {{ total_count }} articles sélectionnés.</p>{% endif %}
+    <div class="actions">{% if deletable_count %}<button class="danger-button" name="confirm" value="yes">Confirmer la suppression</button>{% endif %}<a class="button" href="{% url 'articles' space.pk %}">Annuler</a></div>
+  </form>
+</section>
+{% endblock %}

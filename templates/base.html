@@ -1,0 +1,17 @@
+{% load static tz %}<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{% block title %}Athéna · Votre veille{% endblock %}</title><link rel="stylesheet" href="{% static 'app.css' %}"><script defer src="{% static 'app.js' %}"></script></head>
+<body><a class="skip" href="#main">Aller au contenu</a><div class="shell">
+<aside class="sidebar"><a class="brand" href="{% url 'spaces' %}"><span class="brand-icon">A</span> ATHÉNA<span class="brand-sub">L’essentiel, à votre rythme.</span></a>
+{% if space %}<div class="space-label">ESPACE DE VEILLE</div><select aria-label="Changer d’espace" data-space-switch>{% for s in all_spaces %}<option value="{% url 'articles' s.pk %}" {% if s.pk == space.pk %}selected{% endif %}>{{ s.name }}</option>{% endfor %}<option value="/">Tous les espaces…</option></select>
+<nav aria-label="Navigation de l’espace">
+<a href="{% url 'articles' space.pk %}" {% if request.resolver_match.url_name == 'articles' %}aria-current="page"{% endif %}>Articles <span class="nav-icon">↗</span></a>
+<a href="{% url 'newsletters' space.pk %}" {% if request.resolver_match.url_name == 'newsletters' or request.resolver_match.url_name == 'letter' %}aria-current="page"{% endif %}>Newsletters</a>
+<a href="{% url 'sources' space.pk %}" {% if request.resolver_match.url_name == 'sources' %}aria-current="page"{% endif %}>Sources</a>
+<a href="{% url 'axes' space.pk %}" {% if request.resolver_match.url_name == 'axes' %}aria-current="page"{% endif %}>Axes et filtres</a>
+<a href="{% url 'recipients' space.pk %}" {% if request.resolver_match.url_name == 'recipients' %}aria-current="page"{% endif %}>Destinataires</a>
+<a href="{% url 'jobs' space.pk %}" {% if request.resolver_match.url_name == 'jobs' %}aria-current="page"{% endif %}>Traitements</a>
+<a href="{% url 'preferences' space.pk %}" {% if request.resolver_match.url_name == 'preferences' %}aria-current="page"{% endif %}>Paramètres</a>
+</nav><div class="sidebar-note"><span class="status-dot"></span> Vos données, chez vous.<br><small>IA locale · Aucun abonnement IA</small></div>{% endif %}
+{% if user.is_authenticated %}<div class="account"><span>{{ user.username }}</span><form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="link-button">Se déconnecter</button></form></div>{% endif %}</aside>
+<main id="main"><header class="topbar"><a href="{% url 'spaces' %}">Mes espaces</a><span>{% if space %}{{ space.name }}{% else %}Votre espace de travail{% endif %}</span>{% if space %}<a href="{% url 'team' space.pk %}">Équipe · {{ space.members.count }}</a>{% endif %}</header>
+{% timezone space.timezone|default:"UTC" %}<div class="content">{% for message in messages %}<div class="notice {{ message.tags }}" role="status">{{ message }}</div>{% endfor %}{% if space %}{% include "space_collection.html" %}{% endif %}{% block content %}{% endblock %}</div>{% endtimezone %}<footer>ATHÉNA · Une veille qui vous ressemble.</footer></main></div></body></html>

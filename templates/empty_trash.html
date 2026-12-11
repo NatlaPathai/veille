@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block content %}
+<a href="{% url 'articles' space.pk %}?state=trash">← Retour à la corbeille</a>
+<h1>Vider la corbeille</h1>
+<p class="lead">{{ total_count }} article{{ total_count|pluralize }} dans la corbeille de « {{ space.name }} ».</p>
+<section class="panel danger-panel">
+  <h2>Suppression définitive</h2>
+  <p>Cette action concerne toute la corbeille de cet espace, quels que soient les filtres affichés. Les articles supprimés ne pourront plus être restaurés et ne reviendront pas dans les collectes.</p>
+  <p>Les textes et historiques de ces pages seront effacés. Les newsletters archivées conserveront leur contenu diffusé. Les articles encore liés à un brouillon ou un envoi resteront protégés.</p>
+  {% if total_count %}
+    <details><summary>Voir les articles concernés (50 premiers au maximum)</summary><ul>{% for art in rows %}<li>{{ art.title }}</li>{% endfor %}</ul></details>
+    <form method="post">{% csrf_token %}<input type="hidden" name="token" value="{{ token }}">
+      <label class="check"><input type="checkbox" name="confirm" value="yes" required>Je confirme la suppression définitive de ces articles pour toute l’équipe.</label>
+      <div class="actions"><button class="danger-button">Vider définitivement la corbeille</button><a class="button" href="{% url 'articles' space.pk %}?state=trash">Annuler</a></div>
+    </form>
+  {% else %}<p>La corbeille est vide.</p>{% endif %}
+</section>
+{% endblock %}

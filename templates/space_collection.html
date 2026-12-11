@@ -1,0 +1,13 @@
+<section class="collection-banner" aria-label="Lancer la veille de cet espace">
+  <div class="collection-main"><strong>La veille de cet espace, en un clic</strong><p>{{ active_source_count }} source{{ active_source_count|pluralize }} active{{ active_source_count|pluralize }} · Lecture des sources et filtrage selon les équations de chaque axe.</p>
+  <div data-collection-progress data-url="{% url 'collection_status' space.pk %}" hidden>
+    <p data-progress-message role="status" aria-live="polite"></p>
+    <div data-progress-metrics hidden><progress data-progress-bar max="100" aria-label="Avancement de la collecte"></progress><span data-progress-percent></span>
+    <div class="collection-counts"><span><strong data-count="examined">0</strong> / <span data-count="total">—</span> examinés</span><span><strong data-count="retained">0</strong> retenus</span><span><strong data-count="added">0</strong> nouveaux</span></div>
+    <p class="muted">Retenus : articles uniques correspondant aux équations, déjà connus ou nouveaux.</p></div>
+    <p data-progress-error class="warning" hidden></p>
+    <a href="{% url 'jobs' space.pk %}">Suivre les traitements →</a> · <a href="{% url 'articles' space.pk %}">Voir les articles →</a>
+  </div>
+  <noscript><p>Le suivi automatique nécessite JavaScript. <a href="{% url 'jobs' space.pk %}">Consulter les traitements</a>.</p></noscript></div>
+  <form method="post" action="{% url 'collect' space.pk %}">{% csrf_token %}<button data-collection-launch class="primary" {% if active_collection %}disabled{% endif %}>{% if active_collection %}Veille en cours{% else %}↻ Lancer la veille{% endif %}</button></form>
+</section>

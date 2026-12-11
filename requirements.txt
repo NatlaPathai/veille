@@ -1,0 +1,13 @@
+Django>=5.2,<5.3
+huey>=2.5,<4
+redis>=5,<7
+psycopg[binary]>=3.2,<4
+requests>=2.32,<3
+feedparser>=6,<7
+beautifulsoup4>=4.12,<5
+Pillow>=11,<13
+cryptography>=44,<48
+croniter>=6,<7
+whitenoise>=6.8,<7
+gunicorn>=27,<28; sys_platform != 'win32'
+tzdata

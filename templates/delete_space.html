@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block content %}
+<a href="{% url 'spaces' %}">← Mes espaces</a>
+<h1>Supprimer « {{ space.name }} »</h1>
+<p class="lead">Cet espace sera supprimé définitivement pour ses {{ space.members.count }} membre(s).</p>
+<section class="panel danger-panel">
+  {% if error %}<p class="notice error" role="alert">{{ error }}</p>{% endif %}
+  <h2>Contenu qui sera supprimé</h2>
+  <ul><li>{{ article_count }} article(s), avec la corbeille et les historiques</li><li>{{ source_count }} source(s) et {{ axis_count }} axe(s)</li><li>{{ newsletter_count }} newsletter(s), y compris les archives</li><li>{{ recipient_count }} destinataire(s) et les paramètres de cet espace</li></ul>
+  <p>Cette action ne peut pas être annulée. Les traitements en attente de cet espace seront annulés. Attendez la fin des traitements en cours et résolvez les envois à vérifier avant de supprimer l’espace.</p>
+  <p>Les comptes individuels et les autres espaces sont conservés. Les courriels déjà envoyés dans Gmail restent dans les boîtes de leurs destinataires.</p>
+  <form method="post">{% csrf_token %}
+    <label for="space-name-confirm">Pour confirmer, saisissez le nom exact de l’espace : <strong>{{ space.name }}</strong></label>
+    <input id="space-name-confirm" name="space_name" type="text" autocomplete="off" required maxlength="120">
+    <label class="check"><input type="checkbox" name="confirm" value="yes" required>Je confirme la suppression définitive de cet espace et de ses archives pour toute l’équipe.</label>
+    <div class="actions"><button class="danger-button">Supprimer définitivement cet espace</button><a class="button" href="{% url 'spaces' %}">Annuler</a></div>
+  </form>
+</section>
+{% endblock %}

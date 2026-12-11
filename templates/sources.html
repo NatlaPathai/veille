@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block content %}
+<p class="eyebrow">LES BONNES INFORMATIONS, À LA SOURCE</p>
+<h1>Sources de veille</h1>
+<p class="lead">Ajoutez un flux RSS, une rubrique de nouveaux articles ou une page à suivre. Testez la détection avant d’enregistrer.</p>
+<div class="split">
+  <section>
+    {% for source in rows %}
+    <div class="row-card"><div>
+      <h2>{{ source.name }} <span class="badge">{{ source.get_kind_display }}</span> {% if not source.enabled %}<span class="badge">En pause</span>{% endif %}</h2>
+      <p class="muted wrap">{{ source.url }}</p>
+      <div class="tags">{% for axis in source.axes.all %}<span class="badge">{{ axis.name }}</span>{% empty %}<span class="warning">Aucun axe : aucun article ne sera retenu.</span>{% endfor %}</div>
+      {% if source.error %}<p class="error">{{ source.error }}</p>{% endif %}
+      {% if source.kind != 'rss' %}<a href="{% url 'source_history' space.pk source.pk %}">Historique des pages →</a><br>{% endif %}
+      <small>Dernière collecte : {{ source.last_collected|date:'d.m.Y H:i'|default:'jamais' }}</small>
+    </div><a href="?edit={{ source.pk }}">Modifier</a></div>
+    {% empty %}<div class="empty"><h2>Ajoutez vos premières sources.</h2><p>Créez vos <a href="{% url 'axes' space.pk %}">axes et filtres</a>, puis associez-leur des sources.</p></div>{% endfor %}
+  </section>
+  <section class="panel">
+    <h2>{% if editing %}Modifier la source{% else %}Ajouter une source{% endif %}</h2>
+    <p class="muted">Choisissez le type de source et les axes qui filtreront ses articles. Des réglages automatiques sont prêts pour SEM Genève, ERIC et Tech &amp; Learning.</p>
+    <details class="source-help"><summary>Comment les sites sans RSS sont-ils lus ?</summary>
+      <p>Les liens d’articles sont repérés sur la page fournie, sans parcourir la pagination. La première collecte examine aussi les articles déjà visibles.</p>
+      <p>Les équations utilisent le titre et un court extrait. Activez le texte intégral dans l’axe pour chercher dans tout le contenu extrait.</p>
+      <p>Seules les pages HTML publiques sont lues : pas de connexion, de navigation JavaScript ou de lecture de PDF. ERIC : lecture des notices et résumés sur la page de résultats fournie ; la couverture des nouvelles publications n’est pas exhaustive.</p>
+    </details>
+    <form method="post" data-source-form>
+      {% csrf_token %}{{ form.non_field_errors }}
+      {% for field in form %}
+      {% if field.name != 'link_selector' and field.name != 'content_selector' and field.name != 'path_prefix' %}
+      <div class="form-field">{{ field.errors }}{{ field.label_tag }} {{ field }}{% if field.help_text %}<span class="helptext">{{ field.help_text }}</span>{% endif %}</div>
+      {% endif %}{% endfor %}
+      <details data-source-advanced {% if form.link_selector.errors or form.content_selector.errors or form.path_prefix.errors %}open{% endif %}>
+        <summary>Affiner la détection (facultatif)</summary>
+        <p class="muted">Testez d’abord sans ces réglages. Ajustez-les si les titres ou le texte détectés ne conviennent pas.</p>
+        {% for field in form %}
+        {% if field.name == 'link_selector' or field.name == 'content_selector' or field.name == 'path_prefix' %}
+        <div class="form-field">{{ field.errors }}{{ field.label_tag }} {{ field }}{% if field.help_text %}<span class="helptext">{{ field.help_text }}</span>{% endif %}</div>
+        {% endif %}{% endfor %}
+      </details>
+      <div class="actions"><button name="action" value="test">Tester la source</button><button class="primary" name="action" value="save">Enregistrer</button></div>
+    </form>
+    {% if sample != None %}
+    <section data-source-preview>
+      <h3>Aperçu de la source</h3><p class="warning" data-preview-stale hidden>Paramètres modifiés : testez à nouveau la source pour actualiser cet aperçu.</p>
+      <div data-preview-results>
+      {% for entry in sample %}
+        <div class="preview-entry">
+          <span class="badge">{% if entry.retained == None %}Non vérifié{% elif entry.retained %}Retenu{% else %}Écarté{% endif %}</span>
+          {% if entry.url %}<a href="{{ entry.url }}" target="_blank" rel="noopener noreferrer">{{ entry.title }}</a>{% else %}{{ entry.title }}{% endif %}
+          {% if entry.text_preview %}<details><summary>Texte utilisé pour le filtre intégral</summary><p>{{ entry.text_preview }}</p><small>Début du texte extrait, limité à 1 200 caractères.</small></details>{% endif %}
+          {% if entry.warning %}<p class="warning">{{ entry.warning }}</p>{% endif %}
+        </div>
+      {% empty %}<p>Aucun élément détecté.</p>{% endfor %}
+      </div>
+    </section>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
